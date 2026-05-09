@@ -1,0 +1,30 @@
+name: lint-devops-skills
+
+on:
+  pull_request:
+    paths:
+      - "devops/skills/**"
+      - "devops/scripts/lint-skill.py"
+      - "devops/scripts/requirements.txt"
+      - ".github/workflows/devops-lint.yml"
+  push:
+    branches: [main, master]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r devops/scripts/requirements.txt
+      - name: Lint all devops skills
+        run: |
+          set -e
+          for d in devops/skills/*/; do
+            if [ -f "$d/SKILL.md" ]; then
+              python devops/scripts/lint-skill.py "$d"
+            fi
+          done
